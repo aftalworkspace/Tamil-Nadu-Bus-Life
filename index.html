@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>பஸ் வாழ்க்கை • Tamil Nadu Bus Life — NSR Kannipura</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;700;800&family=Noto+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D WebGL Viewport -->
+    <canvas id="game-canvas" aria-label="Tamil Nadu Bus Life 3D View"></canvas>
+
+    <!-- Boot Loading Overlay -->
+    <section id="loading-screen" class="overlay active">
+      <div class="boot-card">
+        <img src="assets/images/icon.svg" alt="Bus Vaazhkai" class="boot-icon" />
+        <div class="brand-ta">பஸ் வாழ்க்கை</div>
+        <h1>Tamil Nadu Bus Life</h1>
+        <p class="subtitle">NSR KANNIPURA • v0.16 WebGL Edition</p>
+        <div class="progress-track">
+          <div id="loading-bar" class="progress-fill"></div>
+        </div>
+        <div id="loading-status" class="loading-status">Loading coach, terminal &amp; audio…</div>
+      </div>
+    </section>
+
+    <!-- Home Menu Overlay -->
+    <section id="home-screen" class="overlay">
+      <div class="home-gradient"></div>
+      <div class="home-layout">
+        <div class="home-brand">
+          <div class="brand-badge">
+            <img src="assets/images/icon.svg" alt="" width="34" height="34" />
+            <span>AAG GAMES • COIMBATORE ROUTE</span>
+          </div>
+          <div class="brand-ta hero-ta">பஸ் வாழ்க்கை</div>
+          <h1 class="hero-title">Tamil Nadu<br />Bus Life</h1>
+          <p class="hero-route">NSR KANNIPURA • Mettupalayam ↔ Gandhipuram</p>
+          <div class="menu-stack">
+            <button id="btn-play" class="btn btn-primary">
+              <span>PLAY DUTY</span>
+              <small>Driver / Conductor</small>
+            </button>
+            <button id="btn-free" class="btn btn-accent">
+              <span>FREE DRIVE</span>
+              <small>Town grid + 2.1 km express road</small>
+            </button>
+            <button id="btn-quick" class="btn btn-secondary">
+              <span>QUICK MORNING TRIP</span>
+              <small>08:00 Driver • Press F2</small>
+            </button>
+            <button id="btn-continue" class="btn btn-secondary" disabled>
+              <span>CONTINUE</span>
+              <small id="continue-sub">No saved trip</small>
+            </button>
+            <button id="btn-settings-home" class="btn btn-ghost">SETTINGS</button>
+          </div>
+          <div class="hint-line">Keys: W/S throttle &amp; brake · A/D steer · O doors · H horn · V camera · F11 fullscreen</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Route Selection Screen -->
+    <section id="route-screen" class="overlay">
+      <div class="modal-card route-card">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">SELECT SERVICE</div>
+            <h2>NSR Kannipura Duty</h2>
+          </div>
+          <button class="icon-btn" data-action="home" aria-label="Back">✕</button>
+        </div>
+
+        <button id="btn-swap-route" class="route-banner">
+          <div>
+            <div class="route-label">ROUTE (click to swap direction)</div>
+            <div id="route-direction-text" class="route-title">Mettupalayam → Gandhipuram</div>
+            <div id="route-direction-ta" class="route-ta">மேட்டுப்பாளையம் → காந்திபுரம்</div>
+          </div>
+          <span class="swap-pill">⇄ SWAP</span>
+        </button>
+
+        <div class="route-stops-strip" id="route-stops-strip"></div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Role</label>
+            <div class="seg-group">
+              <button class="seg-btn active" data-role="driver">Driver</button>
+              <button class="seg-btn" data-role="conductor">Conductor</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Departure Time</label>
+            <div class="seg-group time-group">
+              <button class="seg-btn" data-time="360">06:00</button>
+              <button class="seg-btn active" data-time="480">08:00</button>
+              <button class="seg-btn" data-time="720">12:00</button>
+              <button class="seg-btn" data-time="1050">17:30</button>
+              <button class="seg-btn" data-time="1170">19:30</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="route-stats">
+          <span><strong>21.87 km</strong> corridor</span>
+          <span><strong>9</strong> scheduled stops</span>
+          <span><strong>₹6–₹23</strong> fare range</span>
+          <span id="load-hint"><strong>Light</strong> morning load</span>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-action="home">Back</button>
+          <button id="btn-board" class="btn btn-primary">BOARD BUS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Screen -->
+    <section id="settings-screen" class="overlay">
+      <div class="modal-card settings-card">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">PREFERENCES</div>
+            <h2>Settings</h2>
+          </div>
+          <button class="icon-btn" id="btn-settings-close" aria-label="Close">✕</button>
+        </div>
+        <div id="settings-list" class="settings-list"></div>
+        <div class="modal-footer">
+          <button id="btn-fullscreen-opt" class="btn btn-secondary">Fullscreen (F11)</button>
+          <button id="btn-settings-done" class="btn btn-primary">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Gameplay HUD -->
+    <section id="hud" class="hud hidden">
+      <!-- Top Telemetry Bar -->
+      <div class="hud-top">
+        <div class="hud-card stop-card">
+          <div class="stop-meta">
+            <span id="hud-mode-tag" class="pill pill-teal">DRIVER</span>
+            <span id="hud-clock" class="mono">08:00</span>
+            <span id="hud-zone" class="zone-tag"></span>
+          </div>
+          <div id="hud-stop-title" class="stop-title">Mettupalayam</div>
+          <div id="hud-stop-sub" class="stop-sub">Boarding passengers…</div>
+        </div>
+
+        <div class="hud-center-info">
+          <div id="hud-safety" class="safety-banner hidden"></div>
+          <div id="hud-toast" class="toast-banner hidden"></div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <div class="hud-card stats-card">
+            <div class="stat-item"><small>CASH</small><strong id="hud-cash">₹0</strong></div>
+            <div class="stat-item"><small>UPI</small><strong id="hud-upi">₹0</strong></div>
+            <div class="stat-item"><small>PAX</small><strong id="hud-pax">0/44</strong></div>
+            <div class="stat-item"><small>FINES</small><strong id="hud-fines" class="text-red">₹0</strong></div>
+          </div>
+          <div class="top-actions">
+            <button class="hud-icon-btn" id="btn-mute" title="Mute/Unmute">🔊</button>
+            <button class="hud-icon-btn" id="btn-pause" title="Pause (Esc)">⏸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Map / Progress Inset -->
+      <canvas id="minimap" width="160" height="160" class="minimap"></canvas>
+
+      <!-- Side Mirrors (rendered via secondary camera viewports when enabled) -->
+      <div id="mirror-left" class="mirror-frame hidden"><span>L</span></div>
+      <div id="mirror-right" class="mirror-frame hidden"><span>R</span></div>
+
+      <!-- Driver Controls & Cluster -->
+      <div id="driver-hud" class="driver-hud">
+        <div class="driver-left">
+          <div id="steer-wheel" class="steer-wheel" title="Drag horizontally to steer (or A / D)">
+            <div id="steer-ring" class="steer-ring">
+              <div class="spoke spoke-1"></div>
+              <div class="spoke spoke-2"></div>
+              <div class="spoke spoke-3"></div>
+              <div class="hub">NSR</div>
+            </div>
+          </div>
+          <div class="quick-toggles">
+            <button class="chip-btn" id="btn-door" data-cmd="open">O Doors</button>
+            <button class="chip-btn" id="btn-horn" data-cmd="horn">H Horn</button>
+            <button class="chip-btn" id="btn-light" data-cmd="light">L Lights</button>
+            <button class="chip-btn" id="btn-wipe" data-cmd="wipe">P Wipers</button>
+            <button class="chip-btn" id="btn-ind-l" data-cmd="left">Z ◀</button>
+            <button class="chip-btn" id="btn-ind-r" data-cmd="right">X ▶</button>
+            <button class="chip-btn" id="btn-rgb" data-cmd="rgb">K RGB</button>
+            <button class="chip-btn" id="btn-view" data-cmd="view">V View</button>
+            <button class="chip-btn" id="btn-mirrors">M Mirrors</button>
+            <button class="chip-btn" id="btn-rescue">↻ Reset</button>
+          </div>
+        </div>
+
+        <div class="driver-center">
+          <div class="cluster-panel">
+            <div class="cluster-speed">
+              <span id="hud-speed" class="speed-val">0</span>
+              <small>km/h</small>
+            </div>
+            <div class="cluster-meta">
+              <div class="gear-row">
+                <span id="hud-gear" class="gear-badge">D1</span>
+                <span id="hud-rpm" class="mono">720 rpm</span>
+              </div>
+              <div class="rpm-bar"><div id="rpm-fill" class="rpm-fill"></div></div>
+              <div class="signal-row">
+                <span id="sig-door" class="sig on">DOOR</span>
+                <span id="sig-park" class="sig">PARK</span>
+                <span id="sig-head" class="sig">HL</span>
+                <span id="sig-left" class="sig">◀</span>
+                <span id="sig-right" class="sig">▶</span>
+                <span id="hud-cam-name" class="cam-pill">Chase</span>
+              </div>
+            </div>
+            <div class="dnr-row">
+              <button class="dnr-btn" data-gear="R">R</button>
+              <button class="dnr-btn" data-gear="N">N</button>
+              <button class="dnr-btn active" data-gear="D">D</button>
+              <button class="dnr-btn" id="btn-park" title="Space">P</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="driver-right">
+          <div class="shift-col">
+            <button class="shift-btn" id="btn-clutch" data-hold="clutch">C<br />CLUTCH</button>
+            <div class="shift-pair">
+              <button class="shift-btn" data-cmd="up">+</button>
+              <button class="shift-btn" data-cmd="down">−</button>
+            </div>
+          </div>
+          <button class="pedal pedal-brake" id="btn-brake" data-hold="brake">BRAKE<br /><small>S</small></button>
+          <button class="pedal pedal-gas" id="btn-gas" data-hold="gas">GAS<br /><small>W</small></button>
+        </div>
+      </div>
+
+      <!-- Conductor HUD -->
+      <div id="conductor-hud" class="conductor-hud hidden">
+        <div id="hail-alert" class="hail-alert hidden">
+          <span>Waving passenger ahead!</span>
+          <button class="chip-btn active" id="btn-watch-hail">View</button>
+          <button class="chip-btn active" id="btn-stop-hail">Whistle Stop</button>
+        </div>
+
+        <div class="conductor-bottom">
+          <div id="move-pad" class="move-pad">
+            <div id="move-knob" class="move-knob"></div>
+            <span class="pad-label">WALK</span>
+          </div>
+
+          <div class="conductor-actions">
+            <button class="cond-btn" id="btn-locate">
+              <span>◎</span>
+              <small>Locate</small>
+            </button>
+            <button class="cond-btn" id="btn-bell">
+              <span>🔔</span>
+              <small>Bell (B)</small>
+            </button>
+            <button class="cond-btn cond-primary" id="btn-whistle">
+              <img src="assets/images/whistle.svg" alt="" width="28" height="28" />
+              <small>Whistle (Space)</small>
+            </button>
+            <button class="cond-btn cond-accent" id="btn-ticket">
+              <img src="assets/images/ticket.svg" alt="" width="28" height="28" />
+              <small>Ticket (E)</small>
+            </button>
+            <button class="cond-btn" id="btn-skip">
+              <span>⏭</span>
+              <small>Skip</small>
+            </button>
+            <button class="cond-btn" id="btn-cond-view">
+              <span>🎥</span>
+              <small>View (V)</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Unpaid Passenger Marker Overlay -->
+      <div id="markers-layer" class="markers-layer"></div>
+    </section>
+
+    <!-- Handheld Ticket Machine Modal (Conductor) -->
+    <section id="machine-overlay" class="overlay">
+      <div class="ticket-machine">
+        <div class="tm-header">
+          <div>
+            <div class="eyebrow">AAG HANDHELD ETM</div>
+            <div id="tm-origin" class="tm-title">From: Mettupalayam</div>
+          </div>
+          <button class="icon-btn" id="btn-tm-close">✕</button>
+        </div>
+
+        <div class="tm-dialogue">
+          <div id="tm-dialogue-ta" class="ta-line">காந்திபுரம் ஒரு டிக்கெட் கொடுங்க.</div>
+          <div id="tm-reply-ta" class="ta-reply"></div>
+          <div class="dialogue-btns">
+            <button class="chip-btn" id="btn-ask-exact">Exact change?</button>
+            <button class="chip-btn" id="btn-ask-small">Small notes?</button>
+          </div>
+        </div>
+
+        <div class="tm-body">
+          <div class="tm-stops">
+            <div class="tm-sub">1. Select Destination</div>
+            <div id="tm-stop-grid" class="stop-grid"></div>
+          </div>
+
+          <div class="tm-pay">
+            <div class="tm-sub">2. Payment Mode</div>
+            <div class="seg-group">
+              <button class="seg-btn active" id="btn-mode-cash">CASH</button>
+              <button class="seg-btn" id="btn-mode-upi">UPI DEMO</button>
+            </div>
+
+            <div id="tm-cash-box" class="pay-panel">
+              <div class="fare-readout">
+                <span>Fare: <strong id="tm-fare">₹0</strong></span>
+                <span>Paid: <strong id="tm-paid">₹50</strong></span>
+                <span>Change given: <strong id="tm-change" class="text-mint">₹0</strong></span>
+              </div>
+              <div class="coin-grid">
+                <button class="coin-btn" data-add="1">+₹1</button>
+                <button class="coin-btn" data-add="2">+₹2</button>
+                <button class="coin-btn" data-add="5">+₹5</button>
+                <button class="coin-btn" data-add="10">+₹10</button>
+                <button class="coin-btn" data-add="20">+₹20</button>
+                <button class="coin-btn" data-add="50">+₹50</button>
+                <button class="coin-btn coin-clear" id="btn-clear-change">Clear</button>
+              </div>
+            </div>
+
+            <div id="tm-upi-box" class="pay-panel hidden">
+              <div id="tm-qr" class="qr-box">
+                <div class="qr-grid" id="qr-grid"></div>
+              </div>
+              <div id="tm-upi-status" class="upi-status">Tap below to generate demo QR</div>
+              <button class="btn btn-secondary btn-sm" id="btn-gen-qr">GENERATE DEMO QR</button>
+            </div>
+
+            <div id="tm-warning" class="tm-warning"></div>
+            <button id="btn-print-ticket" class="btn btn-primary btn-full">CONFIRM PAYMENT &amp; PRINT</button>
+          </div>
+        </div>
+
+        <div id="tm-receipt" class="tm-receipt hidden">
+          <div class="receipt-paper">
+            <div class="rec-head">NSR KANNIPURA • AAG</div>
+            <div id="rec-body"></div>
+            <div class="rec-foot">நன்றி • Happy Journey</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Traffic Encounter Modal -->
+    <section id="encounter-overlay" class="overlay">
+      <div class="modal-card encounter-card">
+        <div class="eyebrow">TRAFFIC INCIDENT</div>
+        <h2 id="enc-title">Front contact</h2>
+        <p id="enc-desc">Another motorist stopped close to the coach.</p>
+        <div id="enc-bars" class="fight-bars hidden">
+          <div>You <div class="hp-track"><div id="hp-you" class="hp-fill mint"></div></div></div>
+          <div>Driver <div class="hp-track"><div id="hp-enemy" class="hp-fill red"></div></div></div>
+        </div>
+        <div id="enc-actions" class="modal-footer"></div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-screen" class="overlay">
+      <div class="modal-card pause-card">
+        <div class="eyebrow">PAUSED</div>
+        <h2>Bus Vaazhkai 0.16</h2>
+        <div class="menu-stack">
+          <button class="btn btn-primary" id="btn-resume">Resume</button>
+          <button class="btn btn-secondary" id="btn-settings-pause">Settings</button>
+          <button class="btn btn-secondary" id="btn-restart">Restart Trip</button>
+          <button class="btn btn-ghost" id="btn-save-home">Save &amp; Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Duty Complete Results -->
+    <section id="results-screen" class="overlay">
+      <div class="modal-card results-card">
+        <div class="eyebrow">DUTY COMPLETE</div>
+        <h2 id="res-title">Trip Finished!</h2>
+        <div id="res-stars" class="stars">★★★★★</div>
+        <div id="res-grid" class="results-grid"></div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-action="home">Main Menu</button>
+          <button class="btn btn-secondary" id="btn-return-trip">RETURN TRIP</button>
+          <button class="btn btn-primary" id="btn-play-again">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

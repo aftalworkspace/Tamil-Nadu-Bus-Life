@@ -1,0 +1,31 @@
+newmtl 201Mtl
+Kd 0.10588 0.16471 0.20784
+map_Kd ../textures/Markings1_diff.webp
+map_Bump ../textures/Markings1_nmap.webp
+newmtl Part1Mtl
+Kd 1.0 1.0 0.49804
+map_Bump ../textures/Part1_nmap.webp
+newmtl Part2Mtl
+Kd 0.63922 0.63529 0.64706
+map_Bump ../textures/Part1_nmap.webp
+newmtl Markings1Mtl
+Kd 0.97255 0.97255 0.97255
+map_Kd ../textures/Markings1_diff.webp
+map_Bump ../textures/Markings1_nmap.webp
+newmtl Part17Mtl
+Kd 0.38431 0.38039 0.38824
+map_Bump ../textures/Part1_nmap.webp
+newmtl Part14Mtl
+Kd 0.0 0.0 0.0
+map_Bump ../textures/Part1_nmap.webp
+newmtl Part16Mtl
+Kd 0.31373 0.31373 0.31373
+map_Bump ../textures/Part1_nmap.webp
+newmtl Part18Mtl
+Kd 0.36078 0.35686 0.36471
+map_Bump ../textures/Part1_nmap.webp
+newmtl Part19Mtl
+Kd 0.29412 0.29412 0.29804
+map_Bump ../textures/Part1_nmap.webp
+newmtl TerrainSolid
+Kd 0.30196 0.31373 0.14118
